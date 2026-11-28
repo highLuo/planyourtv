@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">到点啦</string>
+    <string name="state_idle">未开始 · 请点击「开始使用」</string>
+
+    <!-- v2.0 管控增强文案（用户确认稿，逐字保留指定文案） -->
+    <string name="quiz_due_title">到点啦！答对一道题可以继续玩 5 分钟</string>
+    <string name="answer_correct_extend">答对啦！奖励 5 分钟，还能再玩一会儿（已延长 %1$d/%2$d 次）</string>
+    <string name="answer_cap_reached">今天的 20 分钟奖励已用完，需要家长解锁</string>
+    <string name="answer_wrong_stop">答错啦，本次使用到这里。把手机交给家长吧。</string>
+    <string name="overtime_parent_required">未成年人不具备自控能力，又超时啦！需要家长解锁！</string>
+    <string name="parent_unlock_hint">请输入家长 PIN 解锁（演示 890408）</string>
+    <string name="parent_unlock_grant">家长已解锁，追加 15 分钟</string>
+    <string name="usage_stopped_title">本次使用已停止</string>
+    <string name="usage_stopped_body">答错后使用被停止，需家长输入 PIN 才能恢复。</string>
+    <string name="hidden_entry_hint">长按 Logo 3 秒进入家长设置</string>
+    <string name="guard_notif_title">到点啦守护中</string>
+</resources>

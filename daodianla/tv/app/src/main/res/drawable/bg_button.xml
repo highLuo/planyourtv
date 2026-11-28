@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  设置页每一行的背景。
+
+  选中（focused）态刻意不用高亮 accent 整块填充：真机上亮青绿底会把近白色
+  标签字、以及同为青绿系的值字一起吞掉，家长根本看不清。
+  改为「深青底 + 3dp 亮青描边」：选中依然醒目，文字保持高对比。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/focus_bg" />
+            <corners android:radius="12dp" />
+            <stroke android:width="3dp" android:color="@color/accent" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/focus_bg" />
+            <corners android:radius="12dp" />
+            <stroke android:width="3dp" android:color="@color/accent_pressed" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/bg_card" />
+            <corners android:radius="12dp" />
+            <stroke android:width="1dp" android:color="@color/bg_card_light" />
+        </shape>
+    </item>
+</selector>

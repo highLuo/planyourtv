@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 空策略集：只利用「激活后卸载前必须先取消激活」这一系统行为，不索取 wipe/lock 等危险权限 -->
+<device-admin>
+    <uses-policies/>
+</device-admin>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">到点啦·TV版</string>
+
+    <string name="main_title">到点啦·TV版</string>
+    <string name="main_subtitle">每观看 10 分钟，答对一道题才能继续看（融合 18008 道题）</string>
+
+    <string name="btn_start">启动守护</string>
+    <string name="btn_stop">停止守护</string>
+    <string name="btn_test">立即测试弹窗</string>
+    <string name="btn_settings">家长设置</string>
+
+    <string name="status_service_on">守护中</string>
+    <string name="status_service_off">未启动</string>
+    <string name="status_pending">有一道题等待作答（重启后仍会恢复）</string>
+    <string name="status_watch">本轮已观看</string>
+
+    <string name="quiz_default_title">已经看了一会儿啦，答对这道题就可以继续看</string>
+    <string name="quiz_subject_chinese">语文</string>
+    <string name="quiz_subject_math">数学</string>
+    <string name="quiz_subject_english">英语</string>
+    <string name="quiz_wrong_hint">答错啦，再来一道</string>
+    <string name="quiz_footer_hint">用遥控器上下键选择，按 OK 确认</string>
+
+    <string name="settings_title">家长设置</string>
+    <string name="settings_interval">弹窗间隔</string>
+    <string name="settings_grade_weight">年级出题权重</string>
+    <string name="settings_subjects">出题科目</string>
+    <string name="settings_pin">修改家长 PIN</string>
+
+    <string name="toast_started">守护已启动</string>
+    <string name="toast_stopped">守护已停止</string>
+
+    <!-- 无障碍守护通道（仅用于开机拉起守护，不读取屏幕内容） -->
+    <string name="accessibility_service_desc">用于：①电视开机后自动启动「到点啦·TV版」守护；②全局长按遥控器菜单键 3 秒唤出家长验证。本服务不读取、不记录屏幕内容，也不记录任何按键内容。</string>
+    <string name="accessibility_service_summary">开机自动拉起守护 + 长按菜单键唤出家长验证（不读取屏幕内容）</string>
+</resources>

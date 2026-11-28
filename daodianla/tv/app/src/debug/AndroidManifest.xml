@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      仅调试包允许明文 HTTP：方便用本机 http 服务验证题库下载 / 升级链路。
+      正式包保持系统默认（只允许 https），避免题库地址被降级成明文。
+    -->
+    <application android:usesCleartextTraffic="true">
+        <!--
+          调试专用出题触发器：给 adb 一条广播就能拉起答题窗，用于验证 Lock Task 下 HOME 是否失效。
+          只在 debug 包声明，release 包不存在。
+        -->
+        <receiver
+            android:name=".debug.DebugQuizTrigger"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.kmika.tvquiz.debug.QUIZ" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

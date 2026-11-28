@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    同步适配器声明（改造项 ①）。
+
+    字段含义（改动前务必确认，写错就是「系统永远不 bind」）：
+    - contentAuthority = settings：借用系统 settings 提供者作为同步锚点。
+      我们不读写它的任何数据（onPerformSync 只做自愈），所以不需要自己实现 ContentProvider。
+    - accountType：必须与 guard_account.xml / GuardSyncSetup 一致。
+    - supportsUploading = true：让系统认为本适配器「可以双向同步」，
+      否则部分 ROM 会把它归到「只读镜像」一类，降低调度优先级甚至不调度。
+    - userVisible = false：不在系统账户页展示同步开关，减少家长误关的机会。
+    - isAlwaysSyncable = true：账户一建立就处于可同步状态，不用额外等待系统询问。
+-->
+<sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accountType="com.kmika.tvquiz"
+    android:allowParallelSyncs="false"
+    android:contentAuthority="settings"
+    android:isAlwaysSyncable="true"
+    android:supportsUploading="true"
+    android:userVisible="false" />

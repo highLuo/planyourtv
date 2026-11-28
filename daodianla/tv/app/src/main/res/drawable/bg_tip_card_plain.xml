@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 「温馨小提示」卡片底图：渐变填充 + 18dp 圆角，无描边。
+     描边改由 TimeBarBackground 沿同一圆角路径绘制，这样边框本身就能当 15 秒进度条。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/bg_card"
+        android:startColor="@color/bg_card_light" />
+    <corners android:radius="18dp" />
+</shape>

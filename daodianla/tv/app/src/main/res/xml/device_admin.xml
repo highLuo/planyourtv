@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    设备管理器策略集（改造项 ⑩ 防卸载）。
+
+    刻意留空：不申请 force-lock、wipe-data、reset-password 等任何高危能力。
+    这里只需要「激活状态」本身 —— 卸载前必须先去设备管理器取消激活，
+    取消时系统会弹出 GuardDeviceAdmin.onDisableRequested 的中文提示。
+
+    空策略还有一个好处：家长在系统设置里看到的能力说明是「无」，
+    不会因为「这软件能清我数据」而产生顾虑。
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies />
+</device-admin>
