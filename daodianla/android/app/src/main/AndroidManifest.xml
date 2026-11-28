@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 目标机型小米9Pro；前台服务保活 + 悬浮窗锁屏 + 设备管理器防卸载 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- v2.3 局域网家长端：仅同 WiFi 网页管理，服务绑定 0.0.0.0:8790 + 随机 token + 同源校验 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- v2.4 自愈：插电/网络恢复广播 + JobScheduler 周期兜底 -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme"
+        android:resizeableActivity="false">
+
+        <activity android:name=".ui.MainActivity" android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 前台守护服务：到点锁屏保活（v2.0） -->
+        <service android:name=".core.GuardForegroundService" android:exported="false" />
+
+        <!-- 开机/覆盖安装自启：重启后拉起守护服务 + 重排宵禁闹钟 -->
+        <receiver android:name=".core.BootReceiver" android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v2.1 系统闹钟到点接收器：进程被杀后仍由系统唤醒，触发宵禁锁屏 -->
+        <receiver android:name=".core.CurfewAlarmReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.jay.kidguard.CURFEW_DUE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v2.2 屏幕事件静态兜底：服务尚未启动时拉起自动计时守护（主要手段为服务内动态注册） -->
+        <receiver android:name=".core.ScreenStateReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.SCREEN_OFF" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v2.1 解锁/开机时校准闹钟，防止被省电策略清理 -->
+        <receiver android:name=".core.UserPresentReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v2.4 设备管理员：空策略集，只利用「卸载前必须先取消激活」；激活须家长手动确认 -->
+        <receiver android:name=".core.GuardDeviceAdmin" android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v2.4 拨号盘暗码入口 *#*#900408#*#*（MIUI/EMUI 可能拦截，故另有三入口） -->
+        <receiver android:name=".core.SecretCodeReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SECRET_CODE" />
+                <data android:scheme="android_secret_code" android:host="900408" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v2.4 自愈：插电 / 网络恢复后拉起守护服务 -->
+        <receiver android:name=".core.HealReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.POWER_CONNECTED" />
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v2.4 JobScheduler 周期兜底（15min, persisted） -->
+        <service android:name=".core.GuardResurrectJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>

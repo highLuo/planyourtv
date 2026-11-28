@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  答题页选项 / 家长 PIN 数字键的背景。
+
+  选中态从「亮青整块填充」改为「深青底 + 3dp 亮青描边」：
+  近白色选项字压在亮青底上对比度不足，真机（尤其电视）看不清，改成深底后
+  白字/红绿标注都能读清，选中感由描边承担。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/focus_bg" />
+            <corners android:radius="14dp" />
+            <stroke android:width="3dp" android:color="@color/accent" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/focus_bg" />
+            <corners android:radius="14dp" />
+            <stroke android:width="3dp" android:color="@color/accent_pressed" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/bg_card" />
+            <corners android:radius="14dp" />
+            <stroke android:width="2dp" android:color="@color/bg_card_light" />
+        </shape>
+    </item>
+</selector>

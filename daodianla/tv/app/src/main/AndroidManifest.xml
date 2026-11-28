@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 远程题库更新 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- 断电重启后自动恢复守护 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- 前台服务常驻 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- 观看时长判定：前台应用包名 -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        android:protectionLevel="signature|privileged|development" />
+
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- 第三条自启兜底：JobScheduler 持久任务（不依赖 ROM 是否派发开机广播） -->
+    <uses-permission android:name="android.permission.BIND_JOB_SERVICE" />
+
+    <!-- 心跳保活：电视 ROM 回收服务后靠系统闹钟拉回 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- APK 自更新：从 Gitee 下载新版本后拉起系统安装器 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- TV 设备声明 -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <!--
+        悬浮窗已不再使用，但这条权限必须保留：
+        Android 10 起禁止后台启动 Activity，SYSTEM_ALERT_WINDOW 是官方豁免项之一。
+        守护服务在视频 App 前台时要把整屏答题页顶上来，靠的就是它（已授权的机器继续生效），
+        没有授权的机器走无障碍通道 / 前台服务通知入口。声明权限本身不产生任何窗口。
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!--
+        改造项 ①：同步框架自愈通道。账户类型需要本应用能自行创建账户并写同步参数。
+        AUTHENTICATE_ACCOUNTS / WRITE_SYNC_SETTINGS 都是普通权限，安装即得。
+    -->
+    <uses-permission android:name="android.permission.AUTHENTICATE_ACCOUNTS" />
+    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_SYNC_STATS" />
+
+    <!--
+        改造项 ②：深度自愈。
+        WRITE_SECURE_SETTINGS 是签名级权限，普通安装拿不到，只能由
+        `adb shell pm grant com.kmika.tvquiz android.permission.WRITE_SECURE_SETTINGS`
+        一次性授予。声明它是授权的前置条件；未授权时 PermissionHealer 全程静默跳过，
+        不写系统设置、不打扰家长。
+    -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
+    <!--
+        包可见性（targetSdk 30+ / Android 11+ 强制生效）。
+        不声明这些 <queries>，PackageManager.queryIntentActivities() 对安装器
+        意图恒返回空列表，自更新就会报「系统里没有对应安装器」而永远拉不起来。
+        覆盖电视 ROM 上常见的三种挂法：
+          1. ACTION_VIEW + application/vnd.android.package-archive（content://）
+          2. ACTION_INSTALL_PACKAGE + content://
+          3. ACTION_INSTALL_PACKAGE + file://（老 ROM / 少数定制系统）
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.INSTALL_PACKAGE" />
+            <data android:scheme="content" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.INSTALL_PACKAGE" />
+            <data android:scheme="file" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".App"
+        android:allowBackup="false"
+        android:banner="@drawable/banner"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <!--
+            桌面入口：1.0.18 起「隐藏桌面图标」功能移除，LAUNCHER 入口直接挂在
+            MainActivity 上，不再经过 activity-alias。老版本升级上来时，
+            历史上被禁用的 alias 组件已随清单移除而失效，图标必定可见。
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:banner="@drawable/banner"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 唯一弹题通道：整屏答题页 -->
+        <activity
+            android:name=".QuizActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:screenOrientation="landscape"
+            android:showOnLockScreen="true"
+            android:taskAffinity="com.kmika.tvquiz.quiz"
+            android:theme="@style/QuizTheme" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme" />
+
+        <service
+            android:name=".service.GuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="parental_control_screen_guard" />
+        </service>
+
+        <!--
+            开机自启：不同 ROM 派发的开机 action 不一样，全部挂上。
+            注意 SCREEN_ON / USER_PRESENT 在 8.0+ 不会投递到 manifest receiver
+            （系统只发给运行时注册的接收器），这里是冗余声明，留着给低版本 ROM 兜底，
+            不会报错；真正的唤醒逻辑在 GuardService 里动态注册。
+
+            LOCKED_BOOT_COMPLETED 未配 directBootAware：电视场景下直启阶段读不到
+            credential 存储，硬启反而容易在开机瞬间崩进程，故只声明 action 不启用。
+        -->
+        <receiver
+            android:name=".service.BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.SCREEN_ON" />
+            </intent-filter>
+            <!--
+                安装完成事件同样拉起守护（覆盖安装 / 卸载重装后服务被停的情况）。
+                PACKAGE_ADDED 会带上任意包的 data，别家应用安装也会进来；
+                manifest 里只能用 scheme 过滤（按包名精确匹配需要 ssp 属性，API 31 才有，
+                老电视上不生效），真正的包名判断放在 BootReceiver.onReceive 里做。
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 开机后 10s / 30s / 60s 三次存活自检（闹钟派发，进程被杀也能回来拉服务） -->
+        <receiver
+            android:name=".service.BootCheckReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.kmika.tvquiz.action.BOOT_CHECK" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            第三条自启兜底。setPersisted(true) 的任务由系统记账、过重启仍在，
+            即使开机广播被 ROM 的自启动管理拦掉，也能在 15 分钟内把守护拉起来。
+        -->
+        <service
+            android:name=".service.GuardJobService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!--
+            第五条自启兜底（改造项 ①）：同步框架通道。
+            system_server 按账户周期同步主动 bind 本应用的 SyncAdapter，
+            这条 bind 不受 ROM「自启动管理」拦截，也不依赖任何已授权的特殊权限，
+            是 force-stop 之后最干净的一条复活路径（代价是周期只能到分钟级）。
+            这两个 service 必须 exported=true：绑定方是系统账户/同步服务，不是本应用。
+        -->
+        <service
+            android:name=".service.GuardAuthenticatorService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accounts.AccountAuthenticator" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accounts.AccountAuthenticator"
+                android:resource="@xml/guard_account" />
+        </service>
+
+        <service
+            android:name=".service.GuardSyncService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.content.SyncAdapter" />
+            </intent-filter>
+            <meta-data
+                android:name="android.content.SyncAdapter"
+                android:resource="@xml/guard_sync" />
+        </service>
+
+        <!--
+            第六条自启兜底（改造项 ⑥）：通知监听通道。
+            家长在系统里授权通知使用权后，系统会长期持有本服务的连接，
+            ROM 清理进程时通常会把这个连接重建起来。
+            隐私边界：只实现 onListenerConnected 用于拉起，不读任何通知内容。
+        -->
+        <service
+            android:name=".service.GuardRevivalListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!--
+            根本方案配套：设备所有者授权前的准备器。
+            `dpm set-device-owner` 要求设备无任何账户，而本应用为同步通道登记了
+            guard/com.kmika.tvquiz 账户，故提供一条 adb 广播先移除它。
+            只接收固定 action，只移除本应用自己的账户，不涉及任何用户数据。
+        -->
+        <receiver
+            android:name=".service.OwnerPrepReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.kmika.tvquiz.action.PREPARE_OWNER" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            防卸载（改造项 ⑩）：设备管理器。
+            策略集为空（res/xml/device_admin.xml），只利用「卸载前必须取消激活」
+            这一系统机制，取消时由 onDisableRequested 给出中文劝阻。
+        -->
+        <receiver
+            android:name=".service.GuardDeviceAdmin"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            第四条自启兜底（1.0.9）：无障碍通道。
+            ROM 的「自启动管理」拦不掉无障碍服务的绑定，家长手动开启一次后，
+            系统每次开机都会 bind 本服务，守护必被拉起。
+            隐私边界：不声明 canRetrieveWindowContent，不读取任何屏幕内容。
+        -->
+        <service
+            android:name=".service.GuardAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <receiver
+            android:name=".service.HeartbeatReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.kmika.tvquiz.action.HEARTBEAT" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            1.0.10 快速自愈：守护服务销毁时排一颗 5 秒后的 AlarmManager 闹钟，
+            由这里把服务拉回来（拉起失败再 2 秒补一次）。
+            必须静态注册——服务被回收后进程可能已经死了，动态注册的接收器收不到。
+        -->
+        <receiver
+            android:name=".service.GuardRestartReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.kmika.tvquiz.action.AUTO_RESTART" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            自更新安装包分发：把 filesDir/update/*.apk 以 content:// 暴露给系统安装器。
+            exported=false + grantUriPermissions，只有拿到临时读授权的安装器能读。
+        -->
+        <provider
+            android:name=".core.ApkProvider"
+            android:authorities="${applicationId}.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+    </application>
+
+</manifest>

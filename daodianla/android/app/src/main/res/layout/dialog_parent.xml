@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#F5F9FE">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="工作日上限（分钟）"
+            android:textColor="#1F2D3D"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/et_weekday"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:background="#FFFFFF"
+            android:padding="12dp"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="节假日上限（分钟）"
+            android:textColor="#1F2D3D"
+            android:textSize="14sp"
+            android:layout_marginTop="16dp" />
+
+        <EditText
+            android:id="@+id/et_holiday"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:background="#FFFFFF"
+            android:padding="12dp"
+            android:textSize="16sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#D7E2F0"
+            android:layout_marginTop="20dp" />
+
+        <CheckBox
+            android:id="@+id/cb_curfew"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="启用最晚时间限制（宵禁）"
+            android:textColor="#1F2D3D"
+            android:textSize="15sp"
+            android:checked="true"
+            android:layout_marginTop="16dp" />
+
+        <CheckBox
+            android:id="@+id/cb_auto_track"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="解锁后自动计时，灭屏暂停（无需打开 App）"
+            android:textColor="#1F2D3D"
+            android:textSize="15sp"
+            android:checked="true"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="最晚使用时间（此后仅允许通话、短信）"
+            android:textColor="#1F2D3D"
+            android:textSize="14sp"
+            android:layout_marginTop="12dp" />
+
+        <EditText
+            android:id="@+id/et_curfew_start"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:hint="22:00"
+            android:background="#FFFFFF"
+            android:padding="12dp"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="次日解除时间"
+            android:textColor="#1F2D3D"
+            android:textSize="14sp"
+            android:layout_marginTop="12dp" />
+
+        <EditText
+            android:id="@+id/et_curfew_end"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:hint="06:00"
+            android:background="#FFFFFF"
+            android:padding="12dp"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="提示：把最晚时间设为当前时间之后 1~2 分钟，可真实验证到点自动锁屏；或回首页「演示与调试工具」中点测试宵禁立即看效果。全局拦截其他 App 需家长在系统设置开启无障碍/应用锁。"
+            android:textColor="#6B7C93"
+            android:textSize="12sp"
+            android:layout_marginTop="16dp" />
+
+    </LinearLayout>
+</ScrollView>

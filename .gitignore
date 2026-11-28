@@ -37,3 +37,18 @@ secrets.properties
 local-data/
 release/
 dist/
+
+# 到点啦双端子项目（daodianla/）
+# 签名密钥库：绝不提交（凭据一律经 keystore.properties / 环境变量传入）
+daodianla/**/*.jks
+daodianla/**/*.keystore
+daodianla/**/local.properties
+daodianla/**/keystore.properties
+daodianla/**/signing.properties
+# 本地构建产物
+daodianla/**/build/
+daodianla/**/.gradle/
+daodianla/**/.kotlin/
+daodianla/**/captures/
+# 题库冗余备份（正式版保留 questions_builtin.json 即可）
+daodianla/**/questions_builtin.json.bak*
